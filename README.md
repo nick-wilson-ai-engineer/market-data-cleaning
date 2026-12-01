@@ -1,10 +1,14 @@
 # Market Data Cleaning
 
 <!-- One sentence: what this does and why anyone should care. -->
-TODO: Cleans [dataset] so it can be trusted for [forecasting / pricing analysis / ...].
+Cleans 1M+ UK online-retail transactions (2009–2011) into a trusted sales table for revenue and product analysis.
 
 ## The problem
-<!-- What was wrong with the raw data? Be specific: nulls, duplicate rows, mixed date formats, outliers. -->
+- Data split across two Excel sheets that overlap (22,523 duplicated rows)
+- 4,275 rows with no description, all priced at £0 (inventory adjustments)
+- ~23% of rows with no Customer ID
+- Bad-debt accounting entries, £0 warehouse write-offs, test products and fee/postage lines mixed in with sales
+- 11,802 exact duplicate row
 - TODO
 
 ## Data
@@ -26,19 +30,25 @@ TODO: Cleans [dataset] so it can be trusted for [forecasting / pricing analysis 
 | Cancellations (invoices that start with C)| Flagged as is_cancelled | 19165 |
 | Test products and manual adjustments| Dropped | 80 |
 | Non-products with revenue | Flagged as non_product | 5672
-| 
+| Exact duplicate rows  | Dropped. Could be repeat scans or system duplicates; source doesn't say| 11,802 (£54.2k, 0.28% of revenue) |
 
 
 ## Results
-<!-- Before vs. after numbers. These are what a reviewer reads. -->
-- TODO
+- Rows 1,067,371 raw -> 1,026,935 clean
+- Gross product revenue: £ 19.64M | Net of Cancellations £ 18.93M
+- Cancellation rate: 1.86%
+- Guest share of rows: 22.32% (Kept for revenue analysis)
+- Unique products: 4896
+- Unique customers: 5852
+- ![Monthly Revenue](images/monthly_revenue.png)
+- *December 2011 is a partial month only until Dec 9th
 
 ## How to run
 ```bash
 python -m venv .venv
 .venv\Scripts\activate        # Windows
 pip install -r requirements.txt
-pytest
+Then open `notebooks/01_explore.ipynb` and Run All
 ```
 
 ## Project layout
@@ -51,4 +61,7 @@ tests/            pytest checks on the cleaned data
 ```
 
 ## What I'd do next
-- TODO
+- RFM customer segmentation (recency, frequency, monetary)
+- Match cancellations to their original invoices
+- Roll up revenue by region
+- Move cleaning steps into `src/clean.py` with pytest tests
